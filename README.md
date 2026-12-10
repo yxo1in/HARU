@@ -1,253 +1,34 @@
 # HARU
 
-하루에 면접 질문 하나. AI가 직무에 맞는 질문을 만들어 주고, 답변을 쓰면 빨간펜으로 채점해 주는 앱입니다.
+**하루 한 장씩, 면접 질문에 답해요.**
 
-- **앱**: Expo(React Native) + Expo Router, 라이트/다크 테마
-- **서버**: Express + MySQL 8
-- **AI**: Groq (`openai/gpt-oss-120b`) — 질문 생성, 답변 채점
+HARU는 매일 하나씩 면접 질문에 답하며 연습하는 앱입니다. AI가 희망 직무에 맞는 질문을 만들어 주고, 답변을 쓰면 점수와 함께 좋았던 점, 아쉬운 점, 더 나은 방향을 빨간펜처럼 첨삭해 줍니다. 연속 기록과 점수 흐름으로 실력이 느는 것도 확인할 수 있어요.
 
----
+## 주요 스택
 
-## 실행 방법
-
-### 서버
-```bash
-cd server
-cp .env.example .env   # DB 접속 정보, JWT_SECRET, GROQ_API 채우기
-npm install
-npm run db:init        # 테이블 만들고 시드 데이터 넣기 (기존 데이터 지워짐)
-npm run dev            # http://localhost:4000, 파일 바꾸면 자동 재시작
-```
-- API 문서(Swagger): http://localhost:4000/docs
-- 서버 상태 확인: `GET /api/health`
-
-### 앱
-```bash
-cd client
-cp .env.example .env   # EXPO_PUBLIC_API_URL (폰에서 볼 땐 PC IP로), EXPO_PUBLIC_GOOGLE_CLIENT_ID
-npm install
-npx expo start
-```
-
-### 환경 변수 (`server/.env`)
-| 이름 | 설명 |
+| 구분 | 기술 |
 |---|---|
-| `PORT` | 서버 포트 (기본 4000) |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL 접속 정보 |
-| `JWT_SECRET` | 로그인 토큰 서명 키 |
-| `GROQ_API` | Groq API 키 (질문 생성, 채점) |
-| `GOOGLE_CLIENT_ID` | 구글 로그인용 웹 클라이언트 ID (앱의 `EXPO_PUBLIC_GOOGLE_CLIENT_ID`와 같은 값) |
+| 앱 | Expo (React Native), Expo Router, TypeScript |
+| 서버 | Node.js, Express |
+| 데이터베이스 | MySQL 8 |
+| 인증 | JWT, Google 로그인 |
+| AI | Groq API (`openai/gpt-oss-120b`) |
 
----
+## 폴더 구조
 
-## 공통 규칙
-
-| 항목 | 내용 |
-|---|---|
-| Base URL | `/api` |
-| 형식 | 요청·응답 모두 JSON |
-| 인증 | `Authorization: Bearer <accessToken>` (JWT, 14일). 🔓 표시한 API만 토큰 없이 호출 |
-| 날짜 기준 | "오늘", "이번 주", `answerDate`는 전부 **한국 시간** 기준. 주는 월요일 시작 |
-| 카테고리 | `intro`=자기소개, `motivation`=지원동기, `personality`=인성, `technical`=기술 |
-| 채점 상태 | `pending`=채점 중, `done`=완료, `failed`=실패 (다시 채점 가능) |
-| 에러 응답 | `{ "error": "사용자에게 보여줄 문장" }` |
-
-**하루 규칙**
-- 정식 답변은 하루 1번 (DB `uq_answers_daily`로 막음)
-- 재답변(같은 질문 다시 답하기)은 원본 답변 하나당 하루 5번. 점수 그래프와 연속 기록에는 안 들어감
-
----
-
-## API
-
-### 1. 인증 `auth`
-
-#### 회원가입 🔓 `POST /api/auth/register`
-```json
-// 요청
-{ "login_id": "test1", "password": "haru1234", "nickname": "tester", "job_role_id": 1 }
-// 201
-{ "id": 1, "nickname": "tester" }
 ```
-- `login_id`: 영문 소문자·숫자 4~20자
-- `password`: 8~64자, 영문과 숫자 각 1자 이상
-- `nickname`: 공백 제외 2~10자
-- `job_role_id`: 선택
-
-에러: 400 입력값 오류, 409 아이디·닉네임 중복
-
-#### 로그인 🔓 `POST /api/auth/login`
-```json
-// 요청
-{ "login_id": "test1", "password": "haru1234" }
-// 200
-{ "accessToken": "eyJ...", "user": { "id": 1, "login_id": "test1", "nickname": "tester" } }
+HARU
+├── client                # 앱 (Expo)
+│   ├── assets            # 이미지, 아이콘
+│   └── src
+│       ├── app           # 화면 (파일 이름이 곧 경로)
+│       ├── components    # 공용 UI 컴포넌트
+│       ├── constants     # 색, 폰트, 직무 목록
+│       └── lib           # API 요청, 토큰 저장 등
+└── server                # API 서버 (Express)
+    ├── db                # 테이블 정의, 시드 데이터
+    └── src
+        ├── routes        # API
+        ├── middleware    # 로그인 확인
+        └── lib           # AI 질문 생성·채점, 날짜 계산
 ```
-에러: 400 입력값 누락, 401 아이디 또는 비밀번호 틀림
-
-#### 구글 로그인 🔓 `POST /api/auth/google` (웹)
-```json
-// 요청: 웹 구글 버튼(Google Identity Services)이 준 ID 토큰
-{ "idToken": "eyJhbGciOiJSUzI1NiIs..." }
-// 200
-{ "accessToken": "eyJ...", "isNewUser": true, "user": { "id": 7, "nickname": "하루4821", "jobRoleId": null } }
-```
-- 서버에서 `google-auth-library`로 토큰을 검증 (`GOOGLE_CLIENT_ID`와 audience 일치 확인)
-- `google_sub`로 회원 조회. 없으면 자동 가입 (`provider='google'`, 이메일 저장, 닉네임 `하루` + 숫자 4자리)
-- 앱은 `jobRoleId`가 `null`이면 직무 선택 화면, 아니면 홈으로 보냄
-
-에러: 400 토큰 없음, 401 토큰 검증 실패
-
-### 2. 직무 🔓 `GET /api/job-roles`
-```json
-{ "jobRoles": [ { "id": 1, "name": "프론트엔드 개발자" } ] }
-```
-
-### 3. 홈 `GET /api/home`
-```json
-{
-  "nickname": "tester",
-  "jobRoleId": 1,
-  "jobRoleName": "프론트엔드 개발자",
-  "last7Days": [ { "date": "2026-11-23", "day": "월", "status": "done" } ],
-  "streak": 3,
-  "scores": [ { "date": "2026-11-15", "score": 68 } ],
-  "quests": { "answeredToday": true, "over80Today": false, "weeklyCount": 3 }
-}
-```
-| 필드 | 계산 |
-|---|---|
-| `last7Days` | 오늘 포함 최근 7일. `status`는 `done`(답함) / `today`(오늘, 아직 안 함) / `missed` |
-| `streak` | 정식 답변이 연속으로 있는 날 수. 오늘 아직 안 했으면 어제까지로 계산 |
-| `scores` | 채점 끝난 정식 답변 최근 6개, 오래된 순 |
-| `quests.answeredToday` | 오늘 정식 답변을 했는지 |
-| `quests.over80Today` | 오늘 답변(재답변 포함) 중 80점 이상이 있는지 |
-| `quests.weeklyCount` | 이번 주(월~일) 정식 답변 수 |
-
-### 4. 내 정보 `profile`
-
-| API | 요청 | 응답 |
-|---|---|---|
-| `GET /api/profile` | | `{ nickname, email, loginId, jobRoleId, jobRoleName, answerCount }` |
-| `PATCH /api/profile/updateNickname` | `{ "newNickname": "하루" }` | `{ "message": ... }` / 409 닉네임 중복 |
-| `PATCH /api/profile/updateJob` | `{ "newJobRoleId": 2 }` | `{ "message": ... }` |
-| `PATCH /api/profile/updatePassword` | `{ "currentPassword", "newPassword" }` | `{ "message": ... }` / 401 현재 비밀번호 틀림 |
-| `DELETE /api/profile/deleteUser` | | `{ "message": ... }` — 답변·피드백·전용 질문까지 CASCADE로 삭제 |
-
-### 5. 질문 생성 `POST /api/questions/postQuestion`
-```json
-// 요청 (category 생략하면 네 가지 중 랜덤)
-{ "category": "technical" }
-// 201
-{ "id": 30, "category": "technical", "content": "React에서 상태 관리가 필요한 경우 어떤 방법을 선택하시고..." }
-```
-- 회원 직무 + 카테고리로 AI가 질문을 만들고 `questions`에 그 회원 전용(`source='ai'`, `created_for_user_id`)으로 저장
-- 직무는 요청으로 받지 않고 서버가 회원 정보에서 꺼냄
-
-에러: 400 잘못된 카테고리 / 직무를 아직 안 고름, 500 AI 생성 실패
-
-### 6. 답변 · 채점 `answers`
-
-#### 답변 제출 + 채점 `POST /api/answers`
-```json
-// 정식 답변
-{ "questionId": 30, "content": "저는 사람들이 매일 쓰는 서비스를 만들고 싶어서..." }
-// 재답변 (원본 = 정식 답변 id)
-{ "questionId": 30, "content": "...", "retryOfAnswerId": 42 }
-
-// 201
-{
-  "answer": { "id": 42, "feedbackStatus": "done" },
-  "feedback": { "score": 82, "strength": "...", "weakness": "...", "suggestion": "..." }
-}
-```
-- 답변을 저장(`pending`)한 뒤 바로 AI 채점
-  - 성공 → 트랜잭션으로 `feedbacks` 저장 + `done`
-  - 실패 → `failed`, `feedback: null` (답변은 남아서 다시 채점 가능)
-
-에러: 400 답변 1~1000자 아님, 404 질문 없음, 409 오늘 정식 답변 이미 함, 422 재답변 원본이 내 정식 답변이 아님, 429 재답변 하루 5번 초과
-
-#### 다시 채점 `POST /api/answers/:id/feedback`
-- `failed`인 내 답변만. 응답은 제출과 같은 모양 (200)
-
-에러: 403 남의 답변, 404 없음, 409 `failed`가 아님
-
-#### 기록 목록 `GET /api/answers?category=&cursor=&limit=`
-```json
-{
-  "items": [
-    { "id": 42, "questionId": 30, "answerDate": "2026-11-23", "category": "motivation",
-      "question": "...", "score": 88, "feedbackStatus": "done", "retryCount": 1 }
-  ],
-  "nextCursor": 38
-}
-```
-- 정식 답변만 최신 날짜순. `cursor`는 이전 응답의 `nextCursor`, `limit` 기본 20 / 최대 50
-- `score`는 채점이 끝나지 않았으면 `null`, `nextCursor`가 `null`이면 마지막 페이지
-
-#### 기록 상세 `GET /api/answers/:id`
-```json
-{
-  "id": 42, "questionId": 30, "category": "motivation", "question": "...", "content": "...",
-  "answerDate": "2026-11-23", "createdAt": "2026-11-23T06:40:00.000Z",
-  "retryOfAnswerId": null, "feedbackStatus": "done",
-  "feedback": { "score": 82, "strength": "...", "weakness": "...", "suggestion": "..." },
-  "delta": 8,
-  "previous": { "date": "2026-11-22", "score": 74 },
-  "retries": [ { "id": 43, "createdAt": "...", "feedbackStatus": "done", "score": 88, "delta": 6 } ],
-  "retriesLeftToday": 4
-}
-```
-- `delta` / `previous`: 재답변이면 원본, 정식 답변이면 바로 이전 정식 답변과 비교. 비교 대상이 없으면 `null`
-- `retries`: 정식 답변일 때만. 재답변 id로 조회하면 빈 배열
-- `retriesLeftToday`: 원본 답변에 오늘 더 할 수 있는 재답변 수 (재답변을 보고 있어도 원본 기준)
-
-에러: 403 남의 답변, 404 없음
-
-### 7. 통계 `stats` (기록 탭)
-| API | 응답 |
-|---|---|
-| `GET /api/stats/summary` | `{ "averageScore": 79, "totalAnswers": 24, "bestScore": 92 }` — 기록이 없으면 `null` / `0` |
-| `GET /api/stats/scores?category=&limit=` | `{ "points": [ { "answerId", "answerDate", "score" } ] }` — 오래된 순, `limit` 기본 8 / 최대 30 |
-
-둘 다 채점이 끝난 정식 답변만 셉니다.
-
----
-
-## AI (서버 내부)
-
-| | 파일 | 입력 → 출력 |
-|---|---|---|
-| 질문 생성 | `server/src/lib/generateQuestion.js` | 직무, 카테고리 → `{ content }` (500자 이하) |
-| 채점 | `server/src/lib/grader.js` | 질문, 카테고리, 직무, 답변 → `{ score(0~100), strength, weakness, suggestion }` |
-
-- Groq Chat Completions + `json_schema`로 응답 형식을 강제하고, 서버에서 한 번 더 검증
-- 타임아웃 30초. 서버가 자동으로 재시도하지는 않고, 사용자가 버튼으로 다시 요청
-- 서버가 채점 도중 꺼져서 `pending`으로 남은 답변은 서버 시작 시와 5분마다 `failed`로 바꿈 (`server/src/index.js`)
-
----
-
-## 화면 ↔ API
-
-| 화면 | API |
-|---|---|
-| 웰컴 / 로그인 / 회원가입 | 로그인, 구글 로그인, 회원가입, 직무 목록 |
-| 직무 선택 (구글 첫 가입) | 직무 목록, `PATCH /api/profile/updateJob` |
-| 홈 | `GET /api/home` |
-| 질문 탭 | `GET /api/profile`, `GET /api/answers?limit=1` (오늘 답했으면 "오늘 완료") |
-| 질문 생성 중 → 답변 쓰기 | `POST /api/questions/postQuestion` (실패하면 생성 실패 화면) |
-| 채점 중 → 첨삭 결과 | `POST /api/answers` → `GET /api/answers/:id` |
-| 채점 실패 | `POST /api/answers/:id/feedback` |
-| 기록 탭 | `GET /api/stats/summary`, `GET /api/stats/scores`, `GET /api/answers` |
-| 기록 상세 | `GET /api/answers/:id` → [같은 질문 다시 답하기] `POST /api/answers` (`retryOfAnswerId`) |
-| 내 정보 | `profile` API 전부 |
-| 화면 테마 | API 없음 (기기에 저장) |
-
-## 아직 없는 것
-- 앱(iOS/Android) 구글 로그인 — 지금은 웹만. 앱은 "준비 중" 안내 (하려면 네이티브 라이브러리 + 개발 빌드 필요)
-- 미리 등록한 질문(`source='preset'`)에서 뽑기 — 생성 실패 화면의 "준비된 질문 받기"는 지금은 AI로 다시 만듦
-
-### 구글 로그인 설정 (Google Cloud Console)
-1. OAuth 동의 화면: 외부, 테스트 사용자에 로그인할 계정 추가 (테스트 중에는 등록된 계정만 로그인 가능)
-2. OAuth 클라이언트 ID: 유형 **웹 애플리케이션**, 승인된 JavaScript 원본 `http://localhost:8081`, `http://localhost`
-3. 클라이언트 ID를 `server/.env`의 `GOOGLE_CLIENT_ID`, `client/.env`의 `EXPO_PUBLIC_GOOGLE_CLIENT_ID`에 넣고 서버와 Expo 재시작

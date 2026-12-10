@@ -12,7 +12,6 @@ export const palette = {
   violet200: "#ffe68a",
 } as const;
 
-// 테마와 상관없는 고정 색 (v3 마스코트용. 마스코트를 쓰는 화면이 남아 있는 동안만 유지)
 export const colors = {
   textPrimary: "#141414",
   textInverse: "#ffffff",
@@ -30,10 +29,6 @@ export const colors = {
   },
 } as const;
 
-// ---------------------------------------------------------------------
-// v4 색 (Figma "Screens · v4")
-//  - 아래쪽 "v3 이름" 은 아직 v4 로 안 바꾼 화면이 깨지지 않게 v4 색에 연결해 둔 것
-// ---------------------------------------------------------------------
 export const darkColors = {
   // v4
   bg: "#000000", // 화면 바탕
@@ -185,16 +180,76 @@ export const fontFamily = {
 
 // v3 이름의 글자 스타일. 굵기에 맞는 폰트 파일로 연결해 둠
 export const typography = {
-  display: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 50, letterSpacing: -1.2 },
-  h2: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 38, letterSpacing: 0 },
-  h3: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32, letterSpacing: 0 },
-  h4: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 28, letterSpacing: 0 },
-  bodyLarge: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 28, letterSpacing: 0 },
-  bodyMedium: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
-  bodySmall: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
-  caption: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
-  labelLarge: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24, letterSpacing: 0 },
-  labelMedium: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, letterSpacing: 0 },
-  labelSmall: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
-  score: { fontFamily: fonts.pen, fontSize: 56, lineHeight: 56, letterSpacing: 0 },
+  display: {
+    fontFamily: fonts.bold,
+    fontSize: 40,
+    lineHeight: 50,
+    letterSpacing: -1.2,
+  },
+  h2: {
+    fontFamily: fonts.bold,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: 0,
+  },
+  h3: {
+    fontFamily: fonts.bold,
+    fontSize: 24,
+    lineHeight: 32,
+    letterSpacing: 0,
+  },
+  h4: {
+    fontFamily: fonts.bold,
+    fontSize: 20,
+    lineHeight: 28,
+    letterSpacing: 0,
+  },
+  bodyLarge: {
+    fontFamily: fonts.regular,
+    fontSize: 18,
+    lineHeight: 28,
+    letterSpacing: 0,
+  },
+  bodyMedium: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 24,
+    letterSpacing: 0,
+  },
+  bodySmall: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 0,
+  },
+  caption: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
+  },
+  labelLarge: {
+    fontFamily: fonts.medium,
+    fontSize: 16,
+    lineHeight: 24,
+    letterSpacing: 0,
+  },
+  labelMedium: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 0,
+  },
+  labelSmall: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
+  },
+  score: {
+    fontFamily: fonts.pen,
+    fontSize: 56,
+    lineHeight: 56,
+    letterSpacing: 0,
+  },
 } as const;

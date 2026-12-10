@@ -150,7 +150,6 @@ router.post("/google", async (req, res) => {
         isNewUser = true;
       } catch (err) {
         if (err.code !== "ER_DUP_ENTRY") throw err;
-        // 같은 구글 계정으로 동시에 가입 요청이 온 경우면 이미 만들어진 회원을 씀
         const [again] = await pool.query(
           "SELECT id, nickname, job_role_id AS jobRoleId FROM users WHERE google_sub = ?",
           [payload.sub],
