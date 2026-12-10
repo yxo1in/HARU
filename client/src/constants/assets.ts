@@ -1,0 +1,63 @@
+// require는 정적 경로만 받아서 테마별로 표를 따로 둠
+const dark = {
+  // v4
+  v4ChevronDown: require("@/assets/images/v4/dark/chevron-down.svg"),
+  v4Perforation: require("@/assets/images/v4/dark/perforation.svg"),
+  v4PerforationSm: require("@/assets/images/v4/dark/perforation-sm.svg"),
+  v4BlankLines: require("@/assets/images/v4/dark/blank-lines.svg"),
+  v4Check: require("@/assets/images/v4/dark/check.svg"),
+  v4Checkbox: require("@/assets/images/v4/dark/checkbox.svg"),
+  v4RadioOn: require("@/assets/images/v4/dark/radio-on.svg"),
+  v4RadioOff: require("@/assets/images/v4/dark/radio-off.svg"),
+  v4ChevronRight: require("@/assets/images/v4/dark/chevron-right.svg"),
+  v4Back: require("@/assets/images/v4/dark/back.svg"),
+  v4Close: require("@/assets/images/v4/dark/close.svg"),
+  v4Refresh: require("@/assets/images/v4/dark/refresh.svg"),
+  v4MarkGood: require("@/assets/images/v4/dark/mark-good.svg"),
+  v4MarkBad: require("@/assets/images/v4/dark/mark-bad.svg"),
+  v4CheckSm: require("@/assets/images/v4/dark/check-sm.svg"),
+  v4FieldCheck: require("@/assets/images/v4/dark/field-check.svg"),
+  tabHome: require("@/assets/images/v4/dark/tab-home.svg"),
+  tabHomeActive: require("@/assets/images/v4/dark/tab-home-active.svg"),
+  tabQuestion: require("@/assets/images/v4/dark/tab-question.svg"),
+  tabQuestionActive: require("@/assets/images/v4/dark/tab-question-active.svg"),
+  tabRecord: require("@/assets/images/v4/dark/tab-record.svg"),
+  tabRecordActive: require("@/assets/images/v4/dark/tab-record-active.svg"),
+  tabProfile: require("@/assets/images/v4/dark/tab-profile.svg"),
+  tabProfileActive: require("@/assets/images/v4/dark/tab-profile-active.svg"),
+  chartPoint: require("@/assets/images/chart/point.svg"),
+  chartPointLatest: require("@/assets/images/chart/point-latest.svg"),
+};
+
+const light: typeof dark = {
+  // v4
+  v4ChevronDown: require("@/assets/images/v4/light/chevron-down.svg"),
+  v4Perforation: require("@/assets/images/v4/light/perforation.svg"),
+  v4PerforationSm: require("@/assets/images/v4/light/perforation-sm.svg"),
+  v4BlankLines: require("@/assets/images/v4/light/blank-lines.svg"),
+  v4Check: require("@/assets/images/v4/light/check.svg"),
+  v4Checkbox: require("@/assets/images/v4/light/checkbox.svg"),
+  v4RadioOn: require("@/assets/images/v4/light/radio-on.svg"),
+  v4RadioOff: require("@/assets/images/v4/light/radio-off.svg"),
+  v4ChevronRight: require("@/assets/images/v4/light/chevron-right.svg"),
+  v4Back: require("@/assets/images/v4/light/back.svg"),
+  v4Close: require("@/assets/images/v4/light/close.svg"),
+  v4Refresh: require("@/assets/images/v4/light/refresh.svg"),
+  v4MarkGood: require("@/assets/images/v4/light/mark-good.svg"),
+  v4MarkBad: require("@/assets/images/v4/light/mark-bad.svg"),
+  v4CheckSm: require("@/assets/images/v4/light/check-sm.svg"),
+  v4FieldCheck: require("@/assets/images/v4/light/field-check.svg"),
+  tabHome: require("@/assets/images/v4/light/tab-home.svg"),
+  tabHomeActive: require("@/assets/images/v4/light/tab-home-active.svg"),
+  tabQuestion: require("@/assets/images/v4/light/tab-question.svg"),
+  tabQuestionActive: require("@/assets/images/v4/light/tab-question-active.svg"),
+  tabRecord: require("@/assets/images/v4/light/tab-record.svg"),
+  tabRecordActive: require("@/assets/images/v4/light/tab-record-active.svg"),
+  tabProfile: require("@/assets/images/v4/light/tab-profile.svg"),
+  tabProfileActive: require("@/assets/images/v4/light/tab-profile-active.svg"),
+  chartPoint: require("@/assets/images/light/chart/point.svg"),
+  chartPointLatest: require("@/assets/images/light/chart/point-latest.svg"),
+};
+
+export const themeAssets = { dark, light };
+export type ThemeAssets = typeof dark;
