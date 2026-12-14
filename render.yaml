@@ -1,0 +1,32 @@
+# Render 배포 설정 (Blueprint). server 폴더의 Express API를 무료 플랜으로 띄움
+# 값이 sync: false 인 환경변수는 Render 대시보드에서 직접 입력
+services:
+  - type: web
+    name: haru-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: haru
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

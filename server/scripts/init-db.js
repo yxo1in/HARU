@@ -17,6 +17,7 @@ async function main() {
     password: process.env.DB_PASSWORD,
     charset: 'utf8mb4',
     multipleStatements: true,
+    ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   });
 
   const files = ['schema.sql', 'seed.sql'];

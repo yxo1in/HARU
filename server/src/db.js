@@ -14,6 +14,8 @@ const pool = mysql.createPool({
   charset: 'utf8mb4',       // 한글, 이모지 저장용
   timezone: '+09:00',
   dateStrings: ['DATE'],
+  // TiDB Cloud 같은 클라우드 DB는 TLS 연결이 필수 (DB_SSL=true)
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
 });
 
 pool.on('connection', (conn) => {
