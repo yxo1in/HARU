@@ -4,6 +4,8 @@
 
 HARU는 매일 하나씩 면접 질문에 답하며 연습하는 앱입니다. AI가 희망 직무에 맞는 질문을 만들어 주고, 답변을 쓰면 점수와 함께 좋았던 점, 아쉬운 점, 더 나은 방향을 빨간펜처럼 첨삭해 줍니다. 연속 기록과 점수 흐름으로 실력이 느는 것도 확인할 수 있어요.
 
+👉 **웹에서 써 보기: https://yxo1in-client.expo.app**
+
 ## 유저 플로우
 
 > 백엔드 개발자를 준비하는 취업 준비생 **지민**의 하루
@@ -54,7 +56,7 @@ HARU는 매일 하나씩 면접 질문에 답하며 연습하는 앱입니다. A
 |---|---|
 | 앱 | Expo (React Native), Expo Router, TypeScript |
 | 서버 | Node.js, Express |
-| 데이터베이스 | MySQL 8 |
+| 데이터베이스 | MySQL 8 (배포: TiDB Cloud) |
 | 인증 | JWT, Google 로그인 |
 | AI | Groq API (`openai/gpt-oss-120b`) |
 
@@ -76,3 +78,61 @@ HARU
         ├── middleware    # 로그인 확인
         └── lib           # AI 질문 생성·채점, 날짜 계산
 ```
+
+## 배포
+
+| 구분 | 주소 | 서비스 | 배포 방식 |
+|---|---|---|---|
+| 웹 | https://yxo1in-client.expo.app | EAS Hosting | `client/` 가 main 에 푸시되면 GitHub Actions 가 자동 배포 |
+| API 서버 | https://haru-server-umhj.onrender.com | Render (무료, 싱가포르) | main 에 푸시되면 Render 가 자동 배포 |
+| DB | - | TiDB Cloud Starter (무료, 싱가포르) | 스키마 변경 시 직접 실행 |
+
+```
+브라우저 ──▶ 웹 (EAS Hosting) ──▶ API 서버 (Render) ──▶ DB (TiDB Cloud)
+```
+
+### 웹 (EAS Hosting)
+
+- 워크플로: [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)
+- `client/` 폴더가 바뀐 커밋이 main 에 올라가면 웹을 빌드해서 프로덕션에 배포합니다. Actions 탭에서 **Deploy web → Run workflow** 로 직접 돌릴 수도 있습니다.
+- 필요한 값 (GitHub 저장소 Settings → Secrets and variables → Actions)
+
+| 종류 | 이름 | 값 |
+|---|---|---|
+| Secret | `EXPO_TOKEN` | expo.dev → Account settings → Access tokens 에서 만든 토큰 |
+| Variable | `EXPO_PUBLIC_API_URL` | API 서버 주소 |
+| Variable | `EXPO_PUBLIC_GOOGLE_CLIENT_ID` | 구글 웹 클라이언트 ID |
+
+> `EXPO_PUBLIC_*` 값은 빌드할 때 코드에 들어갑니다. 값을 바꿨다면 워크플로를 다시 돌려야 반영됩니다. 로컬 `client/.env` 는 로컬 개발용이고 배포에는 쓰이지 않습니다.
+
+### API 서버 (Render)
+
+- 설정: [`render.yaml`](render.yaml) (Blueprint). `server/` 를 `npm ci` 로 빌드하고 `npm start` 로 실행합니다.
+- 상태 확인: `/api/health` 가 `{"db":"connected"}` 를 돌려주면 정상입니다.
+- 환경변수는 Render 대시보드 → haru-server → Environment 에서 관리합니다.
+
+| 이름 | 값 |
+|---|---|
+| `DB_HOST`, `DB_USER`, `DB_PASSWORD` | TiDB Cloud 의 Connect 화면에 나오는 값 |
+| `DB_PORT` / `DB_NAME` / `DB_SSL` | `4000` / `haru` / `true` (render.yaml 에 고정) |
+| `JWT_SECRET` | Render 가 자동 생성 |
+| `GROQ_API`, `GOOGLE_CLIENT_ID` | `server/.env` 와 같은 값 |
+
+> 무료 플랜이라 15분 동안 요청이 없으면 서버가 잠듭니다. 잠든 뒤 첫 요청은 50초 정도 걸릴 수 있습니다.
+
+### DB (TiDB Cloud)
+
+- MySQL 호환 클라우드 DB 입니다. 접속할 때 TLS 가 필요해서 `DB_SSL=true` 로 연결합니다.
+- 테이블을 처음 만들 때는 `server` 폴더에서 TiDB 접속 정보를 넣고 `npm run db:init` 을 실행합니다. **모든 테이블을 지우고 다시 만드니** 운영 데이터가 있을 때는 실행하지 않습니다.
+
+  ```powershell
+  $env:DB_HOST="..."; $env:DB_PORT="4000"; $env:DB_USER="..."; $env:DB_PASSWORD="..."; $env:DB_SSL="true"
+  npm run db:init
+  ```
+
+- TiDB 는 `CHECK` 제약을 기본으로 검사하지 않습니다. 값 검증은 서버 코드에서 합니다.
+
+### 구글 로그인
+
+- Google Cloud Console 의 OAuth 웹 클라이언트에서 **승인된 자바스크립트 원본**에 웹 주소(`https://yxo1in-client.expo.app`)가 등록되어 있어야 합니다. 빠져 있으면 `origin_mismatch` 오류가 납니다.
+- 로컬에서 테스트할 때는 `http://localhost:8081` 도 등록합니다.
