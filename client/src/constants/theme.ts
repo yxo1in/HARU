@@ -6,6 +6,9 @@ export const noWebOutline = Platform.select<object>({
   default: {},
 });
 
+// 웹에서 앱 화면을 이 폭까지만 넓힘 (폰 크기)
+export const APP_MAX_WIDTH = 430;
+
 export const palette = {
   white: "#ffffff",
   neutral900: "#141414",

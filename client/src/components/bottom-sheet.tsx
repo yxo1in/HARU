@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemedStyles } from "@/components/theme-provider";
-import { fonts, spacing, type ThemeColors } from "@/constants/theme";
+import { APP_MAX_WIDTH, fonts, spacing, type ThemeColors } from "@/constants/theme";
 
 // v4 아래에서 올라오는 시트: 손잡이 + 제목/설명 + 내용. 바깥(어두운 막)을 누르면 닫힘
 type BottomSheetProps = {
@@ -43,6 +43,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.scrim,
   },
   sheet: {
+    width: "100%",
+    maxWidth: APP_MAX_WIDTH,
+    alignSelf: "center",
     alignItems: "center",
     gap: spacing.sm,
     paddingTop: spacing.md,

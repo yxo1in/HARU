@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { useThemedStyles } from "@/components/theme-provider";
-import { fonts, spacing, type ThemeColors } from "@/constants/theme";
+import { APP_MAX_WIDTH, fonts, spacing, type ThemeColors } from "@/constants/theme";
 
 // v4 가운데 확인 창: 제목 + 설명 + [취소] [확인] 두 버튼. 확인 버튼은 위험(빨간 테두리) 모양
 type ConfirmDialogProps = {
@@ -52,6 +52,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.scrim,
   },
   dialog: {
+    width: "100%",
+    maxWidth: APP_MAX_WIDTH - 64,
+    alignSelf: "center",
     gap: 10,
     paddingTop: spacing.xl,
     paddingHorizontal: 22,
