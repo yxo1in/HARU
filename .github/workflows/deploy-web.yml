@@ -1,0 +1,49 @@
+# main 에 client 코드가 푸시되면 웹을 빌드해서 EAS Hosting(프로덕션)에 자동 배포
+#
+# 저장소 Settings → Secrets and variables → Actions 에 넣어야 하는 값
+#   Secrets   EXPO_TOKEN                     expo.dev → Account settings → Access tokens 에서 만든 토큰
+#   Variables EXPO_PUBLIC_API_URL            배포된 서버 주소 (예: https://haru-server-umhj.onrender.com)
+#             EXPO_PUBLIC_GOOGLE_CLIENT_ID   구글 웹 클라이언트 ID
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch: # Actions 탭에서 수동 실행
+
+# 연달아 푸시하면 이전 배포는 취소하고 마지막 것만 배포
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci
+
+      # EXPO_PUBLIC_* 값은 빌드할 때 코드에 박히므로 여기서 넣어 줌 (.env 파일은 git 에 없음)
+      - name: Export web
+        run: npx expo export -p web --clear
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_CLIENT_ID }}
+
+      - name: Deploy to EAS Hosting
+        run: npx eas-cli@latest deploy --prod --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
